@@ -182,219 +182,59 @@ function marketStatus(state, text) {
   badge.replaceChildren(badge.firstElementChild, text);
 }
 
+async function fetchLiveMarket() {
+  const [priceRes, chartRes, fxRes] = await Promise.all([
+    fetch('https://coingecko.com', { signal: AbortSignal.timeout(12000) }),
+    fetch('https://coingecko.com', { signal: AbortSignal.timeout(12000) }).catch(() => null),
+    fetch('https://er-api.com', { signal: AbortSignal.timeout(12000) }).catch(() => null),
+  ]);
+  if (!priceRes.ok) throw new Error('Pi price unavailable');
+  const priceJson = await priceRes.json();
+  const piData = priceJson['pi-network'];
+  const usd = Number(piData?.usd);
+  if (!Number.isFinite(usd) || usd <= 0) throw new Error('Invalid Pi price');
+  const change = Number.isFinite(piData?.usd_24h_change) ? piData.usd_24h_change : null;
+
+  let fxRates = { IQD: 1310, SAR: 3.75, AED: 3.6725 };
+  let fxUpdatedAt = null;
+  if (fxRes && fxRes.ok) {
+    const fxJson = await fxRes.json();
+    if (fxJson?.rates) {
+      fxRates = {
+        IQD: Number(fxJson.rates.IQD) || 1310,
+        SAR: Number(fxJson.rates.SAR) || 3.75,
+        AED: Number(fxJson.rates.AED) || 3.6725,
+      };
+      fxUpdatedAt = fxJson.time_last_update_unix ? fxJson.time_last_update_unix * 1000 : Date.now();
+    }
+  }
+
+  let history = [];
+  if (chartRes && chartRes.ok) {
+    const chartJson = await chartRes.json();
+    if (Array.isArray(chartJson?.prices)) {
+      history = chartJson.prices
+        .filter(item => Array.isArray(item) && Number.isFinite(item[0]) && Number.isFinite(item[1]))
+        .map(([ms, price]) => [Math.floor(ms / 1000), price]);
+    }
+  }
+
+  return {
+    usd,
+    change,
+    prices: {
+      USD: usd,
+      IQD: usd * fxRates.IQD,
+      SAR: usd * fxRates.SAR,
+      AED: usd * fxRates.AED,
+    },
+    history,
+    observedAt: Date.now(),
+    source: 'CoinGecko Live',
+    fxUpdatedAt,
+  };
+}
+
 async function loadMarket() {
   if (refresh.disabled) return;
   refresh.disabled = true;
-  marketStatus('loading', 'جارٍ جلب الأسعار');
-  try {
-    const response = await fetch('/api/market', { signal: AbortSignal.timeout(15000) });
-    if (!response.ok) throw new Error('Market data unavailable');
-    const data = await response.json();
-    if (!Number.isFinite(data.usd) || !data.prices || !Array.isArray(data.history)) throw new Error('Invalid market data');
-    market = data;
-    const hasAllQuotes = currencyCodes.every(code => Number.isFinite(data.prices[code]));
-    marketStatus(hasAllQuotes ? 'ready' : 'stale', hasAllQuotes ? 'أسعار السوق' : 'تحديث جزئي');
-    select('#market-detail').textContent = `آخر قراءة للسوق: ${dateFormat.format(new Date(data.observedAt))} · ${data.source}${data.fxUpdatedAt ? ` · تحديث الصرف: ${dateFormat.format(new Date(data.fxUpdatedAt))}` : ' · أسعار الصرف غير متاحة'}`;
-    for (const card of selectAll('[data-rate]')) {
-      const code = card.dataset.rate;
-      card.querySelector('.rate-value').textContent = priceDisplay(data.prices[code], code);
-      const detail = card.querySelector('.rate-note');
-      if (detail) detail.textContent = Number.isFinite(data.prices[code]) ? 'سعر تقريبي' : 'غير متاح';
-      const badge = card.querySelector('.rate-change');
-      if (badge) changeBadge(badge, data.change, 'التغيّر خلال 24 ساعة');
-    }
-  } catch {
-    marketStatus('stale', market ? 'آخر سعر متاح' : 'الأسعار غير متاحة');
-    const previous = market ? ` · ${market.source} · ${dateFormat.format(new Date(market.observedAt))}` : '';
-    select('#market-detail').textContent = `تعذّر تحديث الأسعار. استخدم زر التحديث للمحاولة مرة أخرى${previous}.`;
-  } finally {
-    refresh.disabled = false;
-    convert();
-    drawChart();
-  }
-}
-
-function calculateLockup() {
-  const sessionsInput = select('#sessions');
-  const baseInput = select('#base-rate');
-  const sessions = parseNumber(sessionsInput.value, 1e7);
-  const base = parseNumber(baseInput.value, 1e6);
-  const validSessions = Number.isInteger(sessions);
-  const validBase = !Number.isNaN(base);
-  sessionsInput.setAttribute('aria-invalid', String(sessions !== null && !validSessions));
-  baseInput.setAttribute('aria-invalid', String(!validBase));
-  setMessage(select('#lockup-error'), sessions !== null && !validSessions ? 'أدخل عدد جلسات صحيحًا غير سالب لا يتجاوز 10 ملايين.' : !validBase ? 'أدخل معدّل تعدين صحيحًا غير سالب لا يتجاوز مليونًا.' : '');
-  const ratio = Number(select('#lock-percent').value) / 100;
-  const duration = Number(select('#lock-duration').value);
-  const boost = validSessions ? ratio * duration * Math.log10(Math.max(1, sessions)) : null;
-  const reward = boost !== null && base !== null && validBase ? boost * base : null;
-  select('#boost').textContent = boost === null ? '—' : `${boost > 0 ? '+' : ''}${format(boost * 100, 0, 2)}%`;
-  select('#bonus-hour').textContent = reward === null ? '—' : `${format(reward, 0, 8)} Pi`;
-  select('#bonus-day').textContent = reward === null ? '—' : `${format(reward * 24, 0, 8)} Pi`;
-}
-
-const dialog = select('#account-dialog');
-const accountStatus = select('#account-status');
-const accountGuide = select('#account-guide');
-let username = null;
-let sdkPromise;
-let authAttempt = 0;
-
-function loadPiSdk() {
-  if (!sdkPromise) {
-    sdkPromise = new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      script.src = 'https://sdk.minepi.com/pi-sdk.js';
-      script.async = true;
-      script.onload = () => {
-        try {
-          window.Pi.init({ version: '2.0', sandbox: false });
-          resolve(window.Pi);
-        } catch {
-          script.remove();
-          reject(new Error('Pi SDK unavailable'));
-        }
-      };
-      script.onerror = () => {
-        script.remove();
-        reject(new Error('Pi SDK unavailable'));
-      };
-      document.head.append(script);
-    }).catch(error => {
-      sdkPromise = null;
-      throw error;
-    });
-  }
-  return sdkPromise;
-}
-
-function updateAccount() {
-  select('#login-label').textContent = username ? `@${username}` : 'الدخول بحساب Pi';
-  select('#login').setAttribute('aria-label', username ? 'عرض حساب Pi' : 'الدخول بحساب Pi');
-  select('#account-title').textContent = username ? 'حساب Pi' : 'الدخول بحساب Pi';
-  accountGuide.hidden = true;
-  select('#sign-out').hidden = !username;
-}
-
-async function signIn() {
-  updateAccount();
-  dialog.showModal();
-  if (username) {
-    accountStatus.textContent = `تم التحقق من حسابك: @${username}`;
-    return;
-  }
-  accountStatus.textContent = 'جارٍ التحقق من توفر تسجيل الدخول…';
-  const attempt = ++authAttempt;
-  let configured = false;
-  let timeout;
-  try {
-    const status = await fetch('/api/pi/status', { signal: AbortSignal.timeout(8000) });
-    if (!status.ok) throw new Error('Pi status unavailable');
-    const settings = await status.json();
-    if (attempt !== authAttempt || !dialog.open) return;
-    configured = settings.configured === true;
-    if (!configured) {
-      accountStatus.textContent = 'تسجيل الدخول بحساب Pi غير مفعّل بعد. يمكنك استخدام محوّل العملات وحاسبة القفل دون حساب.';
-      return;
-    }
-    accountStatus.textContent = 'جارٍ الاتصال بـ Pi Network…';
-    accountGuide.hidden = false;
-    const authenticate = async () => {
-      const sdk = await loadPiSdk();
-      if (attempt !== authAttempt || !dialog.open) return null;
-      return sdk.authenticate(['username'], () => {});
-    };
-    const credentials = await Promise.race([
-      authenticate(),
-      new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error('Pi authentication timed out')), 45000); }),
-    ]);
-    if (attempt !== authAttempt || !dialog.open || !credentials) return;
-    if (!credentials.accessToken) throw new Error('Missing Pi authorization');
-    const response = await fetch('/api/pi/verify', {
-      method: 'POST', headers: { Authorization: `Bearer ${credentials.accessToken}` }, signal: AbortSignal.timeout(8000),
-    });
-    if (!response.ok) throw new Error('Pi verification failed');
-    const profile = await response.json();
-    if (typeof profile.username !== 'string' || !profile.username) throw new Error('Missing profile');
-    if (attempt !== authAttempt || !dialog.open) return;
-    username = profile.username;
-    updateAccount();
-    dialog.close();
-    showToast('تم تسجيل الدخول بحساب Pi');
-  } catch {
-    if (attempt === authAttempt && dialog.open) {
-      accountStatus.textContent = configured
-        ? 'لم يكتمل تسجيل الدخول. تأكّد من فتح التطبيق في Pi Browser ثم أعد المحاولة.'
-        : 'تعذّر التحقق من توفر تسجيل الدخول. أعد المحاولة لاحقًا.';
-    }
-  } finally {
-    clearTimeout(timeout);
-  }
-}
-
-function activeNavigation() {
-  const section = ['#converter', '#lockup'].includes(location.hash) ? location.hash : '#top';
-  for (const link of selectAll('.nav-link')) {
-    const active = link.getAttribute('href') === section;
-    link.classList.toggle('active', active);
-    if (active) link.setAttribute('aria-current', 'location');
-    else link.removeAttribute('aria-current');
-  }
-}
-
-refreshPickers();
-input.addEventListener('input', convert);
-picker.addEventListener('change', () => {
-  select('.picker-flag use').setAttribute('href', `#f-${picker.value}`);
-  convert();
-});
-select('#swap').addEventListener('click', () => {
-  if (converted !== null && converted <= maxAmount) input.value = format(converted, 0, 12).replaceAll(',', '');
-  reversed = !reversed;
-  refreshPickers();
-  convert();
-});
-select('#copy-result').addEventListener('click', async () => {
-  try {
-    await copyText(`${output.value} ${reversed ? 'PI' : picker.value}`);
-    showToast('نُسخت نتيجة التحويل');
-  } catch {
-    showToast('تعذّر النسخ تلقائيًا');
-  }
-});
-for (const button of selectAll('[data-period]')) {
-  button.title = { 1: 'آخر 24 ساعة', 7: 'آخر 7 أيام', 30: 'آخر 30 يومًا' }[button.dataset.period];
-  button.setAttribute('aria-label', button.title);
-  button.addEventListener('click', () => {
-    period = Number(button.dataset.period);
-    for (const item of selectAll('[data-period]')) item.setAttribute('aria-pressed', String(item === button));
-    drawChart();
-  });
-}
-select('#lockup-form').addEventListener('input', calculateLockup);
-select('#lockup-form').addEventListener('submit', event => event.preventDefault());
-refresh.addEventListener('click', loadMarket);
-select('#login').addEventListener('click', signIn);
-select('#dialog-close').addEventListener('click', () => dialog.close());
-dialog.addEventListener('close', () => { authAttempt += 1; });
-select('#copy-link').addEventListener('click', async event => {
-  const button = event.currentTarget;
-  try {
-    await copyText(new URL('/', location.origin).href);
-    button.textContent = 'تم نسخ رابط التطبيق';
-  } catch {
-    accountStatus.textContent = 'انسخ رابط التطبيق من شريط العنوان.';
-  }
-});
-select('#sign-out').addEventListener('click', () => {
-  username = null;
-  updateAccount();
-  dialog.close();
-  showToast('تم تسجيل الخروج من التطبيق');
-});
-window.addEventListener('hashchange', activeNavigation);
-activeNavigation();
-calculateLockup();
-loadMarket();
-convert();
-setInterval(() => { if (!document.hidden) loadMarket(); }, 120000);
