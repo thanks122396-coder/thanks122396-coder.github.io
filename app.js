@@ -1,6 +1,6 @@
 const select = selector => document.querySelector(selector);
 const selectAll = selector => [...document.querySelectorAll(selector)];
-const svgNamespace = 'http://www.w3.org/2000/svg';
+const svgNamespace = 'http://w3.org';
 const maxAmount = 1e12;
 const displayNames = { USD: 'الدولار الأمريكي', IQD: 'الدينار العراقي', SAR: 'الريال السعودي', AED: 'الدرهم الإماراتي' };
 const currencyCodes = Object.keys(displayNames);
@@ -182,59 +182,51 @@ function marketStatus(state, text) {
   badge.replaceChildren(badge.firstElementChild, text);
 }
 
-async function fetchLiveMarket() {
-  const [priceRes, chartRes, fxRes] = await Promise.all([
-    fetch('https://coingecko.com', { signal: AbortSignal.timeout(12000) }),
-    fetch('https://coingecko.com', { signal: AbortSignal.timeout(12000) }).catch(() => null),
-    fetch('https://er-api.com', { signal: AbortSignal.timeout(12000) }).catch(() => null),
-  ]);
-  if (!priceRes.ok) throw new Error('Pi price unavailable');
-  const priceJson = await priceRes.json();
-  const piData = priceJson['pi-network'];
-  const usd = Number(piData?.usd);
-  if (!Number.isFinite(usd) || usd <= 0) throw new Error('Invalid Pi price');
-  const change = Number.isFinite(piData?.usd_24h_change) ? piData.usd_24h_change : null;
-
-  let fxRates = { IQD: 1310, SAR: 3.75, AED: 3.6725 };
-  let fxUpdatedAt = null;
-  if (fxRes && fxRes.ok) {
-    const fxJson = await fxRes.json();
-    if (fxJson?.rates) {
-      fxRates = {
-        IQD: Number(fxJson.rates.IQD) || 1310,
-        SAR: Number(fxJson.rates.SAR) || 3.75,
-        AED: Number(fxJson.rates.AED) || 3.6725,
-      };
-      fxUpdatedAt = fxJson.time_last_update_unix ? fxJson.time_last_update_unix * 1000 : Date.now();
-    }
+async function fetchJsonWithTimeout(url, ms = 6000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), ms);
+  try {
+    const res = await fetch(url, { signal: controller.signal });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    return await res.json();
+  } finally {
+    clearTimeout(timer);
   }
-
-  let history = [];
-  if (chartRes && chartRes.ok) {
-    const chartJson = await chartRes.json();
-    if (Array.isArray(chartJson?.prices)) {
-      history = chartJson.prices
-        .filter(item => Array.isArray(item) && Number.isFinite(item[0]) && Number.isFinite(item[1]))
-        .map(([ms, price]) => [Math.floor(ms / 1000), price]);
-    }
-  }
-
-  return {
-    usd,
-    change,
-    prices: {
-      USD: usd,
-      IQD: usd * fxRates.IQD,
-      SAR: usd * fxRates.SAR,
-      AED: usd * fxRates.AED,
-    },
-    history,
-    observedAt: Date.now(),
-    source: 'CoinGecko Live',
-    fxUpdatedAt,
-  };
 }
 
-async function loadMarket() {
-  if (refresh.disabled) return;
-  refresh.disabled = true;
+async function getPiFromCryptoCompare() {
+  const [priceJson, histJson] = await Promise.all([
+    fetchJsonWithTimeout('https://cryptocompare.com', 6000),
+    fetchJsonWithTimeout('https://cryptocompare.com', 6000).catch(() => null),
+  ]);
+  const raw = priceJson?.RAW?.PI?.USD;
+  const usd = Number(raw?.PRICE);
+  if (!Number.isFinite(usd) || usd <= 0) throw new Error('CryptoCompare invalid');
+  const change = Number.isFinite(raw?.CHANGEPCT24HOUR) ? raw.CHANGEPCT24HOUR : null;
+  let history = [];
+  const list = histJson?.Data?.Data;
+  if (Array.isArray(list)) {
+    history = list
+      .filter(item => Number.isFinite(item?.time) && Number.isFinite(item?.close) && item.close > 0)
+      .map(item => [item.time, item.close]);
+  }
+  return { usd, change, history, source: 'CryptoCompare Live' };
+}
+
+async function getPiFromOkx() {
+  const [tickerJson, candlesJson] = await Promise.all([
+    fetchJsonWithTimeout('https://okx.com', 6000),
+    fetchJsonWithTimeout('https://okx.com', 6000).catch(() => null),
+  ]);
+  const item = tickerJson?.data?.[0];
+  const usd = Number(item?.last);
+  const open24 = Number(item?.open24h);
+  if (!Number.isFinite(usd) || usd <= 0) throw new Error('OKX invalid');
+  const change = Number.isFinite(open24) && open24 > 0 ? ((usd - open24) / open24) * 100 : null;
+  let history = [];
+  if (Array.isArray(candlesJson?.data)) {
+    history = candlesJson.data
+      .map(row => [Math.floor(Number(row[0]) / 1000), Number(row[4])])
+      .filter(([t, p]) => Number.isFinite(t) && Number.isFinite(p) && p > 0)
+      .reverse();
+  }
