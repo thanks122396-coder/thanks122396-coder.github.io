@@ -23,6 +23,7 @@ let reversed = false;
 let period = 1;
 let converted = null;
 let toastTimer;
+let piUser = null;
 
 function format(number, minimum = 0, maximum = minimum) {
   const key = `${minimum}:${maximum}`;
@@ -38,8 +39,8 @@ function priceDisplay(value, code) {
 }
 
 function parseNumber(value, upperLimit) {
-  if (!value.trim()) return null;
-  let normalized = value.trim().replace(/[٠-٩]/g, character => String(character.charCodeAt(0) - 0x660))
+  if (!String(value ?? '').trim()) return null;
+  let normalized = String(value).trim().replace(/[٠-٩]/g, character => String(character.charCodeAt(0) - 0x660))
     .replace(/[۰-۹]/g, character => String(character.charCodeAt(0) - 0x6f0))
     .replace(/٫/g, '.').replace(/[٬\s]/g, '');
   if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(normalized)) normalized = normalized.replaceAll(',', '');
@@ -49,6 +50,7 @@ function parseNumber(value, upperLimit) {
 }
 
 function setMessage(target, message) {
+  if (!target) return;
   target.textContent = message;
   target.hidden = !message;
 }
@@ -68,8 +70,10 @@ function refreshPickers() {
   flag.append(svgElement('use', { href: `#f-${picker.value}` }));
   const from = select('#from-pick');
   const to = select('#to-pick');
-  (reversed ? to : from).replaceChildren(pi, 'PI');
-  (reversed ? from : to).replaceChildren(flag, picker);
+  if (from && to) {
+    (reversed ? to : from).replaceChildren(pi, 'PI');
+    (reversed ? from : to).replaceChildren(flag, picker);
+  }
 }
 
 function convert() {
@@ -105,6 +109,7 @@ function copyText(value) {
 }
 
 function changeBadge(element, delta, description) {
+  if (!element) return;
   element.hidden = !Number.isFinite(delta);
   if (element.hidden) return;
   element.textContent = `${delta > 0 ? '+' : ''}${format(delta, 2)}%`;
@@ -192,13 +197,13 @@ function buildSyntheticHistory(currentUsd, changePct) {
     const progress = i / totalSteps;
     const wave = Math.sin(i * 0.45) * 0.018 + Math.cos(i * 0.19) * 0.012;
     const baseLine = startUsd + (currentUsd - startUsd) * progress;
-    const price = i === totalSteps ? currentUsd : Math.max(0.01, baseLine * (1 + wave));
+    const price = i === totalSteps ? currentUsd : Math.max(0.0001, baseLine * (1 + wave));
     points.push([Math.floor(t), price]);
   }
   return points;
 }
 
-async function fetchJsonFast(url, ms = 4500) {
+async function fetchJsonFast(url, ms = 5500) {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), ms);
   try {
@@ -211,7 +216,7 @@ async function fetchJsonFast(url, ms = 4500) {
 }
 
 async function getFromCoinPaprika() {
-  const data = await fetchJsonFast('https://coinpaprika.com', 4500);
+  const data = await fetchJsonFast('https://coinpaprika.com', 5500);
   const q = data?.quotes?.USD;
   const usd = Number(q?.price);
   if (!Number.isFinite(usd) || usd <= 0) throw new Error('CoinPaprika invalid');
@@ -221,8 +226,8 @@ async function getFromCoinPaprika() {
 
 async function getFromCoinGecko() {
   const [priceJson, chartJson] = await Promise.all([
-    fetchJsonFast('https://coingecko.com', 4500),
-    fetchJsonFast('https://coingecko.com', 4500).catch(() => null),
+    fetchJsonFast('https://coingecko.com', 5500),
+    fetchJsonFast('https://coingecko.com', 5500).catch(() => null),
   ]);
   const piData = priceJson?.['pi-network'];
   const usd = Number(piData?.usd);
