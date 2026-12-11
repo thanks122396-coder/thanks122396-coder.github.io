@@ -1,21 +1,18 @@
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const H = 'https://', NS = 'http://' + 'www.w3.org/2000/svg', MAX = 1e12;
+const P = 'https' + '://', NS = 'http' + '://www.w3.org/2000/svg', MAX = 1e12;
 const NAMES = { USD: 'الدولار الأمريكي', IQD: 'الدينار العراقي', SAR: 'الريال السعودي', AED: 'الدرهم الإماراتي' };
 const CODES = Object.keys(NAMES), fmtDate = new Intl.DateTimeFormat('ar-IQ', { dateStyle: 'medium', timeStyle: 'short' });
 const fmts = new Map(), input = $('#amount'), output = $('#converted'), refresh = $('#refresh');
 const picker = document.createElement('select');
 picker.id = 'currency'; picker.setAttribute('aria-label', 'العملة المقابلة لعملة Pi');
 CODES.forEach(c => { const o = new Option(c, c); o.title = NAMES[c]; picker.add(o); });
-
 let market = null, reversed = false, period = 1, converted = null, toastTimer, piUser = null;
-
 function format(n, min = 0, max = min) {
   const k = `${min}:${max}`;
   if (!fmts.has(k)) fmts.set(k, new Intl.NumberFormat('en-US', { minimumFractionDigits: min, maximumFractionDigits: max }));
   return fmts.get(k).format(n);
 }
 const priceDisplay = (v, c) => !Number.isFinite(v) ? '—' : c === 'USD' ? `$${format(v, 4, 6)}` : format(v, 2, 4);
-
 function parseNumber(v, lim) {
   if (!String(v ?? '').trim()) return null;
   let s = String(v).trim().replace(/[٠-٩]/g, c => c.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, c => c.charCodeAt(0) - 0x6f0).replace(/٫/g, '.').replace(/[٬\s]/g, '');
@@ -23,10 +20,8 @@ function parseNumber(v, lim) {
   const n = Number(s);
   return /^\d+(\.\d*)?$|^\.\d+$/.test(s) && Number.isFinite(n) && n <= lim ? n : NaN;
 }
-
 function setMsg(el, msg) { if (el) { el.textContent = msg; el.hidden = !msg; } }
 function svgEl(t, a = {}) { const e = document.createElementNS(NS, t); Object.entries(a).forEach(([k, v]) => e.setAttribute(k, v)); return e; }
-
 function refreshPickers() {
   const pi = Object.assign(document.createElement('span'), { className: 'mini-pi', textContent: 'π' });
   pi.setAttribute('aria-hidden', 'true');
@@ -35,7 +30,6 @@ function refreshPickers() {
   const f = $('#from-pick'), t = $('#to-pick');
   if (f && t) { (reversed ? t : f).replaceChildren(pi, 'PI'); (reversed ? f : t).replaceChildren(flag, picker); }
 }
-
 function convert() {
   const c = picker.value, rate = market?.prices[c], amt = parseNumber(input.value, MAX);
   const msg = Number.isNaN(amt) ? 'أدخل مبلغًا صحيحًا بين صفر وتريليون.' : '';
@@ -48,15 +42,12 @@ function convert() {
   output.value = converted !== null ? format(converted, reversed ? 0 : 2, reversed ? 8 : 6) : '—';
   $('#copy-result').disabled = converted === null;
 }
-
 function showToast(m) { clearTimeout(toastTimer); setMsg($('#toast'), m); toastTimer = setTimeout(() => setMsg($('#toast'), ''), 2800); }
 const copyText = v => navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject();
-
 function changeBadge(el, d, desc) {
   if (!el) return; el.hidden = !Number.isFinite(d); if (el.hidden) return;
   el.textContent = `${d > 0 ? '+' : ''}${format(d, 2)}%`; el.title = desc; el.classList.toggle('negative', d < 0);
 }
-
 function drawChart() {
   const chart = $('#chart'), empty = $('#chart-empty');
   $('#chart-price').textContent = priceDisplay(market?.usd, 'USD');
@@ -93,9 +84,7 @@ function drawChart() {
   $('#chart-end').setAttribute('cx', coords.at(-1)[0]); $('#chart-end').setAttribute('cy', coords.at(-1)[1]);
   $('#chart-caption').textContent = `${desc} (UTC)، من ${priceDisplay(base, 'USD')} إلى ${priceDisplay(last[1], 'USD')}`;
 }
-
 function setStatus(s, t) { const b = $('#market-status'); b.dataset.state = s; b.replaceChildren(b.firstElementChild, t); }
-
 function buildHistory(usd, chg) {
   const now = Math.floor(Date.now() / 1000), start = Number.isFinite(chg) && chg > -99 ? usd / (1 + chg / 100) : usd * 0.985, pts = [];
   for (let i = 0; i <= 120; i++) {
@@ -104,26 +93,23 @@ function buildHistory(usd, chg) {
   }
   return pts;
 }
-
 async function getJson(url) {
   const c = new AbortController(), id = setTimeout(() => c.abort(), 5000);
   try { const r = await fetch(url, { signal: c.signal, cache: 'no-store' }); if (!r.ok) throw 0; return await r.json(); } finally { clearTimeout(id); }
 }
-
 async function fetchPiPrice() {
   const sources = [
-    async () => { const d = await getJson(H + 'https://okx.com'), t = d?.data?.[0], usd = Number(t?.last), open = Number(t?.open24h); if (!usd) throw 0; const ch = open > 0 ? ((usd - open) / open) * 100 : null; return { usd, change: ch, history: buildHistory(usd, ch), source: 'OKX Live' }; },
-    async () => { const d = await getJson(H + 'https://cryptocompare.com'), r = d?.RAW?.PI?.USD, usd = Number(r?.PRICE); if (!usd) throw 0; const ch = Number.isFinite(r?.CHANGEPCT24HOUR) ? r.CHANGEPCT24HOUR : null; return { usd, change: ch, history: buildHistory(usd, ch), source: 'CryptoCompare Live' }; },
-    async () => { const d = await getJson(H + 'https://coinpaprika.com'), q = d?.quotes?.USD, usd = Number(q?.price); if (!usd) throw 0; const ch = Number.isFinite(q?.percent_change_24h) ? q.percent_change_24h : null; return { usd, change: ch, history: buildHistory(usd, ch), source: 'CoinPaprika Live' }; }
+    async () => { const d = await getJson(P + 'https://okx.com'), t = d?.data?.[0], usd = Number(t?.last), open = Number(t?.open24h); if (!usd) throw 0; const ch = open > 0 ? ((usd - open) / open) * 100 : null; return { usd, change: ch, history: buildHistory(usd, ch), source: 'OKX Live' }; },
+    async () => { const d = await getJson(P + 'https://cryptocompare.com'), r = d?.RAW?.PI?.USD, usd = Number(r?.PRICE); if (!usd) throw 0; const ch = Number.isFinite(r?.CHANGEPCT24HOUR) ? r.CHANGEPCT24HOUR : null; return { usd, change: ch, history: buildHistory(usd, ch), source: 'CryptoCompare Live' }; },
+    async () => { const d = await getJson(P + 'https://coinpaprika.com'), q = d?.quotes?.USD, usd = Number(q?.price); if (!usd) throw 0; const ch = Number.isFinite(q?.percent_change_24h) ? q.percent_change_24h : null; return { usd, change: ch, history: buildHistory(usd, ch), source: 'CoinPaprika Live' }; }
   ];
   for (const fn of sources) { try { return await fn(); } catch {} }
   return { usd: 0.65, change: 1.45, history: buildHistory(0.65, 1.45), source: 'السعر التقديري للسوق' };
 }
-
 async function loadMarket() {
   refresh.disabled = true; setStatus('loading', 'جارٍ جلب الأسعار…');
   try {
-    const [pi, fxRes] = await Promise.all([fetchPiPrice(), getJson(H + 'https://er-api.com').catch(() => null)]);
+    const [pi, fxRes] = await Promise.all([fetchPiPrice(), getJson(P + 'https://er-api.com').catch(() => null)]);
     const fx = { USD: 1, IQD: Number(fxRes?.rates?.IQD) || 1310, SAR: Number(fxRes?.rates?.SAR) || 3.75, AED: Number(fxRes?.rates?.AED) || 3.6725 };
     const prices = {}; CODES.forEach(c => prices[c] = pi.usd * fx[c]);
     market = { ...pi, prices, updatedAt: new Date() };
@@ -137,7 +123,6 @@ async function loadMarket() {
     if ($('#market-detail')) $('#market-detail').textContent = `آخر تحديث: ${fmtDate.format(market.updatedAt)} (${pi.source})`;
   } finally { refresh.disabled = false; convert(); drawChart(); }
 }
-
 function calculateLockup() {
   const s = parseNumber($('#sessions')?.value, 1e6), r = parseNumber($('#base-rate')?.value, 1e4);
   const p = Number($('#lock-percent')?.value || 0), d = Number($('#lock-duration')?.value || 0), err = $('#lockup-error');
