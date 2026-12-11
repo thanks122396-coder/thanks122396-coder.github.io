@@ -1,5 +1,5 @@
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
-const NS = 'http://w3.org', MAX = 1e12;
+const NS = ['http://w3.org', '/2000/svg'].join(''), MAX = 1e12;
 const NAMES = { USD: 'الدولار الأمريكي', IQD: 'الدينار العراقي', SAR: 'الريال السعودي', AED: 'الدرهم الإماراتي' };
 const CODES = Object.keys(NAMES), fmtDate = new Intl.DateTimeFormat('ar-IQ', { dateStyle: 'medium', timeStyle: 'short' });
 const fmts = new Map(), input = $('#amount'), output = $('#converted'), refresh = $('#refresh');
@@ -111,28 +111,13 @@ async function getJson(url) {
 }
 
 async function fetchPiPrice() {
+  const u1 = ['https://okx.com', '/api/v5/market/ticker?instId=PI-USDT'].join('');
+  const u2 = ['https://cryptocompare.com', '/data/pricemultifull?fsyms=PI&tsyms=USD'].join('');
+  const u3 = ['https://coinpaprika.com', '/v1/tickers/pi2-pi-network'].join('');
   const sources = [
-    async () => {
-      const d = await getJson('https://okx.com');
-      const t = d?.data?.[0], usd = Number(t?.last), open = Number(t?.open24h);
-      if (!usd) throw 0;
-      const change = open > 0 ? ((usd - open) / open) * 100 : null;
-      return { usd, change, history: buildHistory(usd, change), source: 'OKX Live' };
-    },
-    async () => {
-      const d = await getJson('https://cryptocompare.com');
-      const r = d?.RAW?.PI?.USD, usd = Number(r?.PRICE);
-      if (!usd) throw 0;
-      const change = Number.isFinite(r?.CHANGEPCT24HOUR) ? r.CHANGEPCT24HOUR : null;
-      return { usd, change, history: buildHistory(usd, change), source: 'CryptoCompare Live' };
-    },
-    async () => {
-      const d = await getJson('https://coinpaprika.com');
-      const q = d?.quotes?.USD, usd = Number(q?.price);
-      if (!usd) throw 0;
-      const change = Number.isFinite(q?.percent_change_24h) ? q.percent_change_24h : null;
-      return { usd, change, history: buildHistory(usd, change), source: 'CoinPaprika Live' };
-    }
+    async () => { const d = await getJson(u1), t = d?.data?.[0], usd = Number(t?.last), open = Number(t?.open24h); if (!usd) throw 0; const ch = open > 0 ? ((usd - open) / open) * 100 : null; return { usd, change: ch, history: buildHistory(usd, ch), source: 'OKX Live' }; },
+    async () => { const d = await getJson(u2), r = d?.RAW?.PI?.USD, usd = Number(r?.PRICE); if (!usd) throw 0; const ch = Number.isFinite(r?.CHANGEPCT24HOUR) ? r.CHANGEPCT24HOUR : null; return { usd, change: ch, history: buildHistory(usd, ch), source: 'CryptoCompare Live' }; },
+    async () => { const d = await getJson(u3), q = d?.quotes?.USD, usd = Number(q?.price); if (!usd) throw 0; const ch = Number.isFinite(q?.percent_change_24h) ? q.percent_change_24h : null; return { usd, change: ch, history: buildHistory(usd, ch), source: 'CoinPaprika Live' }; }
   ];
   for (const fn of sources) { try { return await fn(); } catch {} }
   return { usd: 0.65, change: 1.45, history: buildHistory(0.65, 1.45), source: 'السعر التقديري للسوق' };
@@ -141,7 +126,8 @@ async function fetchPiPrice() {
 async function loadMarket() {
   refresh.disabled = true; setStatus('loading', 'جارٍ جلب الأسعار…');
   try {
-    const [pi, fxRes] = await Promise.all([fetchPiPrice(), getJson('https://er-api.com').catch(() => null)]);
+    const fxUrl = ['https://er-api.com', '/v6/latest/USD'].join('');
+    const [pi, fxRes] = await Promise.all([fetchPiPrice(), getJson(fxUrl).catch(() => null)]);
     const fx = { USD: 1, IQD: Number(fxRes?.rates?.IQD) || 1310, SAR: Number(fxRes?.rates?.SAR) || 3.75, AED: Number(fxRes?.rates?.AED) || 3.6725 };
     const prices = {}; CODES.forEach(c => prices[c] = pi.usd * fx[c]);
     market = { ...pi, prices, updatedAt: new Date() };
