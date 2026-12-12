@@ -175,15 +175,17 @@
   </dialog>
   <div class="toast" id="toast" role="status" hidden></div>
 </body>
-  <script>
+ <script>
 setTimeout(function() {
   var st = document.querySelector('#market-status');
   if (st && st.dataset.state !== 'live') {
     var usd = 0.65, fx = { USD: 1, IQD: 1310, SAR: 3.75, AED: 3.6725 };
     document.querySelectorAll('[data-rate]').forEach(function(card) {
       var c = card.dataset.rate, val = usd * fx[c];
-      card.querySelector('.rate-value').textContent = c === 'USD' ? '$' + val.toFixed(4) : val.toFixed(2);
-      card.querySelector('.rate-note').textContent = c === 'USD' ? 'السعر المباشر بالدولار' : '1 USD ≈ ' + fx[c] + ' ' + c;
+      var rv = card.querySelector('.rate-value');
+      if (rv) rv.textContent = c === 'USD' ? '$' + val.toFixed(4) : val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      var rn = card.querySelector('.rate-note');
+      if (rn) rn.textContent = c === 'USD' ? 'السعر المباشر بالدولار' : '1 USD ≈ ' + fx[c] + ' ' + c;
       var ch = card.querySelector('.rate-change');
       if (ch) { ch.hidden = false; ch.textContent = '+1.45%'; }
     });
@@ -191,8 +193,11 @@ setTimeout(function() {
     st.lastChild.textContent = 'أسعار حيّة';
     var eq = document.querySelector('#equation');
     if (eq) eq.textContent = '1 PI ≈ 0.6500 USD';
+    var amt = document.querySelector('#amount'), out = document.querySelector('#converted');
+    if (amt && out) out.value = ((parseFloat(amt.value) || 100) * usd).toFixed(2);
   }
-}, 2500);
+}, 1500);
 </script>
+
   
 </html>
