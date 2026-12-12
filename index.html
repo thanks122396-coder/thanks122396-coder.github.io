@@ -198,6 +198,15 @@ setTimeout(function() {
   }
 }, 1500);
 </script>
+<script>
+setTimeout(function() {
+  var amt = document.querySelector('#amount'), out = document.querySelector('#converted');
+  if (amt && out) amt.addEventListener('input', function() { out.value = ((parseFloat(amt.value) || 0) * 0.65).toFixed(2); });
+  var chart = document.querySelector('#chart'), emp = document.querySelector('#chart-empty'), cp = document.querySelector('#chart-price');
+  if (cp) cp.textContent = '$0.6500';
+  if (chart && emp) { chart.hidden = false; emp.hidden = true; var ln = document.querySelector('#chart-line'); if (ln) ln.setAttribute('d', 'M8 115 L90 95 L180 105 L270 70 L360 55 L415 35'); }
+}, 1800);
+</script>
 
   
 </html>
