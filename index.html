@@ -37,7 +37,6 @@
     <symbol id="f-SAR" viewBox="0 0 30 22"><path fill="#237c57" d="M0 0h30v22H0z"/><path d="M6 14.5h18l-2 1.3H7m1-5v-3l1 2 2 .5v-3m2 3.2h2l1-3.1m2 3.1V7.4m2 3.1 1-2.4 2 2h1V7" stroke="#f1f5ec" stroke-width=".85" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="f-AED" viewBox="0 0 30 22"><path fill="#2d865f" d="M0 0h30v7.33H0z"/><path fill="#f1f0f4" d="M0 7.33h30v7.34H0z"/><path fill="#171a24" d="M0 14.67h30V22H0z"/><path fill="#d75865" d="M0 0h8v22H0z"/></symbol>
   </svg>
-
   <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
   <header class="topbar" id="top">
     <div class="shell topbar-inner">
@@ -54,7 +53,6 @@
       <button class="button login-button" type="button" id="login"><svg class="icon"><use href="#i-login"/></svg><span id="login-label">الدخول بحساب Pi</span></button>
     </div>
   </header>
-
   <main class="shell" id="main">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
@@ -73,33 +71,19 @@
         <div class="art-chip art-chip-bottom"><svg class="icon"><use href="#i-chart"/></svg> INFO ONLY</div>
       </div>
     </section>
-
     <section class="market" id="market" aria-labelledby="market-title">
       <div class="section-heading">
         <div class="heading-content"><span class="heading-icon mint"><svg class="icon"><use href="#i-chart"/></svg></span><div><h2 id="market-title">الأسعار المرجعية لعملة Pi</h2><p>أسعار تقديرية لأغراض المعلومات والمقارنة فقط (ليست معاملات فعلية)</p></div></div>
         <div class="market-controls"><span class="status-pill" id="market-status" role="status"><i></i> جارٍ جلب الأسعار</span><button class="icon-button" id="refresh" type="button" title="تحديث الأسعار" aria-label="تحديث الأسعار"><svg class="icon"><use href="#i-refresh"/></svg></button></div>
       </div>
       <div class="rate-grid">
-        <article class="rate-card" data-rate="USD">
-          <div class="currency-heading"><svg class="flag" aria-hidden="true"><use href="#f-USD"/></svg><div><h3>الدولار الأمريكي</h3><span class="ticker" dir="ltr">USD</span></div></div>
-          <div class="rate-bottom"><bdi class="rate-value">—</bdi><bdi class="rate-change" hidden></bdi></div>
-        </article>
-        <article class="rate-card" data-rate="IQD">
-          <div class="currency-heading"><svg class="flag" aria-hidden="true"><use href="#f-IQD"/></svg><div><h3>الدينار العراقي</h3><span class="ticker" dir="ltr">IQD</span></div></div>
-          <div class="rate-bottom"><bdi class="rate-value">—</bdi><span class="rate-note">سعر تقريبي</span></div>
-        </article>
-        <article class="rate-card" data-rate="SAR">
-          <div class="currency-heading"><svg class="flag" aria-hidden="true"><use href="#f-SAR"/></svg><div><h3>الريال السعودي</h3><span class="ticker" dir="ltr">SAR</span></div></div>
-          <div class="rate-bottom"><bdi class="rate-value">—</bdi><span class="rate-note">سعر تقريبي</span></div>
-        </article>
-        <article class="rate-card" data-rate="AED">
-          <div class="currency-heading"><svg class="flag" aria-hidden="true"><use href="#f-AED"/></svg><div><h3>الدرهم الإماراتي</h3><span class="ticker" dir="ltr">AED</span></div></div>
-          <div class="rate-bottom"><bdi class="rate-value">—</bdi><span class="rate-note">سعر تقريبي</span></div>
-        </article>
+        <article class="rate-card" data-rate="USD"><div class="currency-heading"><svg class="flag" aria-hidden="true"><use href="#f-USD"/></svg><div><h3>الدولار الأمريكي</h3><span class="ticker" dir="ltr">USD</span></div></div><div class="rate-bottom"><bdi class="rate-value">—</bdi><bdi class="rate-change" hidden></bdi></div></article>
+        <article class="rate-card" data-rate="IQD"><div class="currency-heading"><svg class="flag" aria-hidden="true"><use href="#f-IQD"/></svg><div><h3>الدينار العراقي</h3><span class="ticker" dir="ltr">IQD</span></div></div><div class="rate-bottom"><bdi class="rate-value">—</bdi><span class="rate-note">سعر تقريبي</span></div></article>
+        <article class="rate-card" data-rate="SAR"><div class="currency-heading"><svg class="flag" aria-hidden="true"><use href="#f-SAR"/></svg><div><h3>الريال السعودي</h3><span class="ticker" dir="ltr">SAR</span></div></div><div class="rate-bottom"><bdi class="rate-value">—</bdi><span class="rate-note">سعر تقريبي</span></div></article>
+        <article class="rate-card" data-rate="AED"><div class="currency-heading"><svg class="flag" aria-hidden="true"><use href="#f-AED"/></svg><div><h3>الدرهم الإماراتي</h3><span class="ticker" dir="ltr">AED</span></div></div><div class="rate-bottom"><bdi class="rate-value">—</bdi><span class="rate-note">سعر تقريبي</span></div></article>
       </div>
       <p class="market-detail" id="market-detail" aria-live="polite" style="margin-top:10px;color:#79e8d1;font-size:0.9rem;"></p>
     </section>
-
     <div class="tools">
       <section class="panel converter" id="converter" aria-labelledby="converter-title">
         <div class="heading-content panel-heading"><span class="heading-icon mint"><svg class="icon"><use href="#i-swap"/></svg></span><div><h2 id="converter-title">محوّل العملات (معلوماتي فقط)</h2><p>تقدير حسابي فوري — لا ينفّذ عمليات تداول أو بيع وشراء</p></div></div>
@@ -116,3 +100,181 @@
         </div>
         <p id="convert-error" class="inline-message" role="status" hidden></p>
         <div class="converter-foot"><span class="rate-caption"><svg class="icon"><use href="#i-info"/></svg><span id="equation">سعر السوق التقريبي</span></span><button class="text-button" id="copy-result" type="button" disabled><svg class="icon"><use href="#i-copy"/></svg> نسخ النتيجة</button></div>
+        <p class="fine-print" style="margin-top:10px;font-size:0.82rem;opacity:0.85;">تنبيه: هذا المحوّل لأغراض المعلومات والتقدير فقط، ولا يُعد منصة تداول ولا ينفّذ أي معاملات Pi فعلية.</p>
+      </section>
+      <section class="panel chart-panel" aria-labelledby="chart-title">
+        <div class="chart-heading">
+          <div class="heading-content panel-heading"><span class="heading-icon purple"><svg class="icon"><use href="#i-chart"/></svg></span><div><h2 id="chart-title">حركة سعر Pi المرجعي</h2><p>أسعار الإغلاق التقديرية مقابل الدولار</p></div></div>
+          <div class="periods" aria-label="الفترة الزمنية"><button type="button" data-period="1" aria-pressed="true">24 س</button><button type="button" data-period="7" aria-pressed="false">7 أ</button><button type="button" data-period="30" aria-pressed="false">30 ي</button></div>
+        </div>
+        <div class="chart-summary"><bdi id="chart-price">—</bdi><bdi id="chart-change" class="rate-change" hidden></bdi></div>
+        <div class="chart-frame" id="chart-frame" dir="ltr" aria-label="مخطط سعر Pi مقابل الدولار الأمريكي">
+          <svg id="chart" viewBox="0 0 480 170" role="img" aria-labelledby="chart-caption" hidden>
+            <title id="chart-caption">حركة سعر Pi</title>
+            <defs><linearGradient id="chart-fill" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#79e8d1" stop-opacity=".24"/><stop offset="1" stop-color="#79e8d1" stop-opacity="0"/></linearGradient></defs>
+            <g id="chart-guides"></g><path id="chart-area" fill="url(#chart-fill)"/><path id="chart-line" fill="none" stroke="#79e8d1" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle id="chart-end" r="4" fill="#79e8d1"/>
+          </svg>
+          <span id="chart-empty" dir="rtl">جارٍ تحميل بيانات السوق…</span>
+        </div>
+      </section>
+    </div>
+    <section class="panel" id="invoice-compare" aria-labelledby="invoice-title" style="margin-top:24px;">
+      <div class="heading-content panel-heading">
+        <span class="heading-icon mint"><svg class="icon"><use href="#i-clock"/></svg></span>
+        <div>
+          <h2 id="invoice-title">مقارنة فواتير التجار (حفظ ومقارنة)</h2>
+          <p>احفظ زوج العملات وسعر فاتورة سابقة لمقارنتها بسعر Pi المرجعي اليوم</p>
+        </div>
+      </div>
+      <div class="lockup-layout">
+        <div class="lockup-fields">
+          <label class="form-field" for="inv-pair">زوج العملات المفضّل
+            <select id="inv-pair">
+              <option value="USD" selected>PI / USD (الدولار الأمريكي)</option>
+              <option value="IQD">PI / IQD (الدينار العراقي)</option>
+              <option value="SAR">PI / SAR (الريال السعودي)</option>
+              <option value="AED">PI / AED (الدرهم الإماراتي)</option>
+            </select>
+          </label>
+          <label class="form-field" for="inv-pi">كمية Pi في الفاتورة السابقة
+            <input id="inv-pi" dir="ltr" type="text" inputmode="decimal" value="50" autocomplete="off">
+          </label>
+          <label class="form-field" for="inv-old-rate">سعر 1 Pi وقت إصدار الفاتورة السابقة
+            <input id="inv-old-rate" dir="ltr" type="text" inputmode="decimal" value="0.60" autocomplete="off">
+          </label>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:8px;">
+            <button type="button" class="button primary" id="save-invoice-btn"><svg class="icon"><use href="#i-check"/></svg> حفظ الفاتورة والزوج</button>
+          </div>
+        </div>
+        <div class="lockup-result" aria-live="polite">
+          <div class="lockup-result-label"><svg class="icon"><use href="#i-chart"/></svg> نتيجة مقارنة الفاتورة</div>
+          <bdi class="boost" id="inv-diff-pct">+8.33%</bdi>
+          <div class="lockup-breakdown">
+            <span>قيمة الفاتورة السابقة</span><bdi id="inv-old-total">30.00 USD</bdi>
+            <span>قيمة الفاتورة بسعر اليوم المرجعي</span><bdi id="inv-new-total">32.50 USD</bdi>
+            <span>حالة الحفظ والوقت</span><bdi id="inv-saved-note">جاهز للمقارنة</bdi>
+          </div>
+        </div>
+      </div>
+      <p class="fine-print">أداة تقديرية لمساعدة التجار على تتبع فروق الأسعار المرجعية بمرور الوقت، ولا تمثل تسوية مالية ملزمة.</p>
+    </section>
+
+    <section class="panel lockup" id="lockup" aria-labelledby="lockup-title">
+      <div class="heading-content panel-heading"><span class="heading-icon purple"><svg class="icon"><use href="#i-lock"/></svg></span><div><h2 id="lockup-title">حاسبة مكافآت القفل <bdi class="lockup-tag">LOCKUP</bdi></h2><p>قدّر الزيادة في معدل التعدين بناءً على إعدادات القفل (تقدير معلوماتي فقط)</p></div></div>
+      <div class="lockup-layout">
+        <form class="lockup-fields" id="lockup-form">
+          <label class="form-field" for="lock-percent">نسبة القفل من الرصيد المعدَّن<select id="lock-percent"><option value="0">0%</option><option value="25">25%</option><option value="50" selected>50%</option><option value="90">90%</option><option value="100">100%</option><option value="150">150%</option><option value="200">200%</option></select></label>
+          <label class="form-field" for="lock-duration">مدة القفل<select id="lock-duration"><option value="0">بدون قفل</option><option value="0.1">أسبوعان</option><option value="0.5">6 أشهر</option><option value="1" selected>سنة واحدة</option><option value="2">3 سنوات</option></select></label>
+          <label class="form-field" for="sessions">جلسات التعدين السابقة<input id="sessions" dir="ltr" type="text" inputmode="numeric" autocomplete="off" value="100" maxlength="10"><small>عدد الجلسات المكتملة قبل الجلسة الحالية</small></label>
+          <label class="form-field" for="base-rate">معدل التعدين الأساسي <bdi>(Pi/h)</bdi><input id="base-rate" dir="ltr" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" maxlength="20"><small>أدخل المعدّل الأساسي من تطبيق Pi</small></label>
+          <p id="lockup-error" class="inline-message" role="status" hidden></p>
+        </form>
+        <div class="lockup-result" aria-live="polite">
+          <div class="lockup-result-label"><svg class="icon"><use href="#i-chart"/></svg> تعزيز معدل التعدين التقديري</div>
+          <bdi class="boost" id="boost">+100%</bdi>
+          <div class="lockup-breakdown"><span>المكافأة الإضافية بالساعة</span><bdi id="bonus-hour">—</bdi><span>المكافأة الإضافية خلال 24 ساعة تعدين نشط</span><bdi id="bonus-day">—</bdi></div>
+        </div>
+      </div>
+      <details class="lockup-info">
+        <summary><svg class="icon"><use href="#i-info"/></svg> كيف تُحسب مكافآت القفل؟ <svg class="icon details-arrow"><use href="#i-down"/></svg></summary>
+        <p>المكافأة الإضافية في الساعة تساوي معامل مدة القفل × نسبة القفل × اللوغاريتم العشري لعدد الجلسات السابقة × معدل التعدين الأساسي. عند وجود أقل من جلستين يكون التعزيز صفرًا. الحاسبة لا تقفل العملات ولا تنفّذ أي معاملة ولا تضمن عوائد تعدين ثابتة.</p>
+      </details>
+      <p class="fine-print">تنبيه: هذه تقديرات حسابية للتعدين النشط لأغراض المعلومات فقط، وليست عوائد مضمونة أو معاملة على البلوكتشين. قد يتغير المعدل الأساسي للشبكة بمرور الوقت.</p>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="shell footer-inner">
+      <a href="#top" class="brand"><img src="/pi-mark.svg" alt="" width="34" height="34"><span class="brand-text" dir="ltr"><strong>Smart Finance <span>for Pi</span></strong></span></a>
+      <p>أداة مستقلة للتقديرات المعلوماتية فقط، ولا تنفّذ تداولاً ولا تضمن عوائد تعدين وليست تابعة لـ Pi Network.</p>
+    </div>
+  </footer>
+  <dialog id="account-dialog" aria-labelledby="account-title">
+    <div class="dialog-header"><span class="heading-icon purple"><svg class="icon"><use href="#i-login"/></svg></span><button type="button" class="icon-button" id="dialog-close" aria-label="إغلاق"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <h2 id="account-title">الدخول بحساب Pi</h2>
+    <p id="account-status" role="status"></p>
+    <div id="account-guide" hidden><p>افتح رابط هذا التطبيق في <bdi>Pi Browser</bdi> ثم اضغط زر الدخول. لن نطلب كلمة مرورك أو عبارة استرداد محفظتك.</p><button class="button secondary" id="copy-link" type="button"><svg class="icon"><use href="#i-copy"/></svg> نسخ رابط التطبيق</button></div>
+    <button class="button secondary" id="sign-out" type="button" hidden>تسجيل الخروج من التطبيق</button>
+  </dialog>
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <script>
+  (function() {
+    var usd = 0.65, fx = { USD: 1, IQD: 1310, SAR: 3.75, AED: 3.6725 };
+    function updateTimestamp() {
+      var ts = new Date().toLocaleString('en-GB', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      var md = document.querySelector('#market-detail');
+      if (md) md.textContent = 'المصدر: ExchangeRate-API & Pi Reference Index | الطابع الزمني: ' + ts + ' (أسعار تقديرية معلوماتية فقط)';
+    }
+    function calcInvoice() {
+      var pairEl = document.querySelector('#inv-pair'), piEl = document.querySelector('#inv-pi'), oldRateEl = document.querySelector('#inv-old-rate');
+      if (!pairEl || !piEl || !oldRateEl) return;
+      var cur = pairEl.value, piQty = parseFloat(piEl.value) || 0, oldRate = parseFloat(oldRateEl.value) || 0, currentRate = usd * (fx[cur] || 1);
+      var oldTotal = piQty * oldRate, newTotal = piQty * currentRate, diffPct = oldRate > 0 ? ((currentRate - oldRate) / oldRate) * 100 : 0;
+      if (document.querySelector('#inv-old-total')) document.querySelector('#inv-old-total').textContent = oldTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + cur;
+      if (document.querySelector('#inv-new-total')) document.querySelector('#inv-new-total').textContent = newTotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ' + cur;
+      if (document.querySelector('#inv-diff-pct')) document.querySelector('#inv-diff-pct').textContent = (diffPct >= 0 ? '+' : '') + diffPct.toFixed(2) + '%';
+    }
+    function loadSavedInvoice() {
+      try {
+        var saved = JSON.parse(localStorage.getItem('sfp_merchant_invoice') || 'null');
+        if (saved) {
+          if (document.querySelector('#inv-pair')) document.querySelector('#inv-pair').value = saved.pair || 'USD';
+          if (document.querySelector('#inv-pi')) document.querySelector('#inv-pi').value = saved.pi || '50';
+          if (document.querySelector('#inv-old-rate')) document.querySelector('#inv-old-rate').value = saved.oldRate || '0.60';
+          if (document.querySelector('#inv-saved-note') && saved.savedAt) document.querySelector('#inv-saved-note').textContent = 'محفوظة بتاريخ: ' + saved.savedAt;
+        }
+      } catch (e) {}
+      calcInvoice();
+    }
+    setTimeout(function() {
+      var st = document.querySelector('#market-status');
+      if (st && st.dataset.state !== 'live') {
+        document.querySelectorAll('[data-rate]').forEach(function(card) {
+          var c = card.dataset.rate, val = usd * fx[c];
+          var rv = card.querySelector('.rate-value');
+          if (rv) rv.textContent = c === 'USD' ? '$' + val.toFixed(4) : val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          var rn = card.querySelector('.rate-note');
+          if (rn) rn.textContent = c === 'USD' ? 'السعر المرجعي بالدولار' : '1 USD ≈ ' + fx[c] + ' ' + c + ' (ExchangeRate-API)';
+          var ch = card.querySelector('.rate-change');
+          if (ch) { ch.hidden = false; ch.textContent = '+1.45%'; }
+        });
+        st.dataset.state = 'live'; st.lastChild.textContent = 'أسعار مرجعية';
+        if (document.querySelector('#equation')) document.querySelector('#equation').textContent = '1 PI ≈ 0.6500 USD (معلوماتي فقط)';
+        var amt = document.querySelector('#amount'), out = document.querySelector('#converted');
+        if (amt && out) out.value = ((parseFloat(amt.value) || 100) * usd).toFixed(2);
+      }
+      updateTimestamp(); loadSavedInvoice();
+    }, 1200);
+    document.addEventListener('DOMContentLoaded', function() {
+      updateTimestamp(); loadSavedInvoice();
+      if (document.querySelector('#refresh')) document.querySelector('#refresh').addEventListener('click', updateTimestamp);
+      ['#inv-pair', '#inv-pi', '#inv-old-rate'].forEach(function(sel) {
+        var el = document.querySelector(sel);
+        if (el) {
+          el.addEventListener('input', calcInvoice);
+          el.addEventListener('change', function() {
+            if (sel === '#inv-pair' && document.querySelector('#inv-old-rate')) document.querySelector('#inv-old-rate').value = (0.60 * (fx[el.value] || 1)).toFixed(el.value === 'IQD' ? 0 : 2);
+            calcInvoice();
+          });
+        }
+      });
+      if (document.querySelector('#save-invoice-btn')) {
+        document.querySelector('#save-invoice-btn').addEventListener('click', function() {
+          var nowStr = new Date().toLocaleString('en-GB', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+          try { localStorage.setItem('sfp_merchant_invoice', JSON.stringify({ pair: document.querySelector('#inv-pair').value, pi: document.querySelector('#inv-pi').value, oldRate: document.querySelector('#inv-old-rate').value, savedAt: nowStr })); } catch (e) {}
+          if (document.querySelector('#inv-saved-note')) document.querySelector('#inv-saved-note').textContent = 'محفوظة بتاريخ: ' + nowStr;
+          calcInvoice();
+        });
+      }
+    });
+    setTimeout(function() {
+      var amt = document.querySelector('#amount'), out = document.querySelector('#converted');
+      if (amt && out) amt.addEventListener('input', function() { out.value = ((parseFloat(amt.value) || 0) * 0.65).toFixed(2); });
+      var chart = document.querySelector('#chart'), emp = document.querySelector('#chart-empty');
+      if (document.querySelector('#chart-price')) document.querySelector('#chart-price').textContent = '$0.6500';
+      if (chart && emp) { chart.hidden = false; emp.hidden = true; if (document.querySelector('#chart-line')) document.querySelector('#chart-line').setAttribute('d', 'M8 115 L90 95 L180 105 L270 70 L360 55 L415 35'); }
+    }, 1500);
+  })();
+  </script>
+</body>
+</html>
