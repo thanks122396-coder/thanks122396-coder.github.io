@@ -5,20 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0a0c16">
   <title>Smart Finance for Pi | أسعار Pi وحاسبة القفل</title>
-  <meta name="description" content="تابع سعر عملة Pi، حوّلها إلى الدولار والدينار العراقي والريال السعودي والدرهم الإماراتي، وقدّر مكافآت قفل عملاتك.">
+  <meta name="description" content="تابع سعر عملة Pi، حوّلها إلى الدولار والدينار العراقي والريال السعودي والدرهم الإماراتي، وقارن فواتير التجار وقدّر مكافآت قفل عملاتك.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" name="siteName" content="Smart Finance for Pi">
   <meta property="og:title" content="Smart Finance for Pi — أسعار Pi وحاسبة القفل">
-  <meta property="og:description" name="siteDescription" content="لوحة مالية عربية لمتابعة سعر Pi، وتحويل العملات، وتقدير مكافآت قفل Pi.">
+  <meta property="og:description" name="siteDescription" content="لوحة مالية عربية لمتابعة سعر Pi، وتحويل العملات، ومقارنة فواتير التجار، وتقدير مكافآت قفل Pi.">
   <link rel="icon" href="/pi-mark.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
   <link rel="stylesheet" href="/styles.css">
   <script type="module" src="/app.js?v=5"></script>
 </head>
 <body>
-  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <svg class="sprite" xmlns="http://w3.org" aria-hidden="true">
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M19 12H5m6 6-6-6 6-6"/></symbol>
     <symbol id="i-swap" viewBox="0 0 24 24"><path d="m17 3 4 4-4 4m4-4H3m4 6-4 4 4 4m-4-4h18"/></symbol>
     <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 5v2"/></symbol>
@@ -48,6 +48,7 @@
       <nav aria-label="التنقل الرئيسي">
         <a class="nav-link active" href="#top" aria-current="location">نظرة عامة</a>
         <a class="nav-link" href="#converter">محوّل العملات</a>
+        <a class="nav-link" href="#invoice-compare">مقارنة الفواتير</a>
         <a class="nav-link" href="#lockup">حاسبة القفل</a>
       </nav>
       <button class="button login-button" type="button" id="login"><svg class="icon"><use href="#i-login"/></svg><span id="login-label">الدخول بحساب Pi</span></button>
@@ -57,25 +58,25 @@
   <main class="shell" id="main">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <span class="eyebrow hero-kicker"><i></i> لوحة مالية لمجتمع Pi</span>
+        <span class="eyebrow hero-kicker"><i></i> لوحة تقديرات مرجعية لمجتمع Pi (معلوماتية فقط)</span>
         <h1 id="hero-title">تابع سعر <bdi>Pi</bdi>.<br><em>احسبها بذكاء.</em></h1>
-        <p>تابع سعر عملة <bdi>Pi</bdi>، وحوّلها إلى عملاتك المفضلة، وقدّر مكافآت القفل من مكان واحد.</p>
+        <p>تابع السعر المرجعي لعملة <bdi>Pi</bdi> مع الطابع الزمني، وقارن فواتير التجار السابقة بسعر اليوم، وقدّر مكافآت القفل من مكان واحد.</p>
         <div class="hero-actions">
           <a class="button primary" href="#converter">ابدأ التحويل <svg class="icon"><use href="#i-arrow"/></svg></a>
-          <a class="button secondary" href="#lockup"><svg class="icon"><use href="#i-lock"/></svg> حاسبة القفل</a>
+          <a class="button secondary" href="#invoice-compare"><svg class="icon"><use href="#i-clock"/></svg> مقارنة فواتير التجار</a>
         </div>
       </div>
       <div class="hero-art" dir="ltr" aria-hidden="true">
         <img src="/orbit.svg" alt="" width="560" height="340" fetchpriority="high">
-        <div class="art-meta"><span></span> PI MARKET · 01</div>
+        <div class="art-meta"><span></span> PI REFERENCE · 01</div>
         <div class="art-chip art-chip-top"><span></span> PI / USD</div>
-        <div class="art-chip art-chip-bottom"><svg class="icon"><use href="#i-chart"/></svg> PI INDEX</div>
+        <div class="art-chip art-chip-bottom"><svg class="icon"><use href="#i-chart"/></svg> INFO ONLY</div>
       </div>
     </section>
 
     <section class="market" id="market" aria-labelledby="market-title">
       <div class="section-heading">
-        <div class="heading-content"><span class="heading-icon mint"><svg class="icon"><use href="#i-chart"/></svg></span><div><h2 id="market-title">أسعار Pi الآن</h2><p>قيمة عملة Pi واحدة بالعملات الرئيسية</p></div></div>
+        <div class="heading-content"><span class="heading-icon mint"><svg class="icon"><use href="#i-chart"/></svg></span><div><h2 id="market-title">الأسعار المرجعية لعملة Pi</h2><p>أسعار تقديرية لأغراض المعلومات والمقارنة فقط (ليست معاملات فعلية)</p></div></div>
         <div class="market-controls"><span class="status-pill" id="market-status" role="status"><i></i> جارٍ جلب الأسعار</span><button class="icon-button" id="refresh" type="button" title="تحديث الأسعار" aria-label="تحديث الأسعار"><svg class="icon"><use href="#i-refresh"/></svg></button></div>
       </div>
       <div class="rate-grid">
@@ -96,12 +97,12 @@
           <div class="rate-bottom"><bdi class="rate-value">—</bdi><span class="rate-note">سعر تقريبي</span></div>
         </article>
       </div>
-      <p class="market-detail" id="market-detail" aria-live="polite"></p>
+      <p class="market-detail" id="market-detail" aria-live="polite" style="margin-top:10px;color:#79e8d1;font-size:0.9rem;"></p>
     </section>
 
     <div class="tools">
       <section class="panel converter" id="converter" aria-labelledby="converter-title">
-        <div class="heading-content panel-heading"><span class="heading-icon mint"><svg class="icon"><use href="#i-swap"/></svg></span><div><h2 id="converter-title">محوّل العملات</h2><p>احسب قيمة عملاتك بالسعر المتاح الآن</p></div></div>
+        <div class="heading-content panel-heading"><span class="heading-icon mint"><svg class="icon"><use href="#i-swap"/></svg></span><div><h2 id="converter-title">محوّل العملات (معلوماتي فقط)</h2><p>تقدير حسابي فوري — لا ينفّذ عمليات تداول أو بيع وشراء</p></div></div>
         <div class="convert-stack">
           <div class="convert-field">
             <div><label for="amount">المبلغ المراد تحويله</label><input id="amount" type="text" dir="ltr" inputmode="decimal" value="100" autocomplete="off" maxlength="25" aria-describedby="convert-error"></div>
@@ -115,98 +116,3 @@
         </div>
         <p id="convert-error" class="inline-message" role="status" hidden></p>
         <div class="converter-foot"><span class="rate-caption"><svg class="icon"><use href="#i-info"/></svg><span id="equation">سعر السوق التقريبي</span></span><button class="text-button" id="copy-result" type="button" disabled><svg class="icon"><use href="#i-copy"/></svg> نسخ النتيجة</button></div>
-      </section>
-
-      <section class="panel chart-panel" aria-labelledby="chart-title">
-        <div class="chart-heading">
-          <div class="heading-content panel-heading"><span class="heading-icon purple"><svg class="icon"><use href="#i-chart"/></svg></span><div><h2 id="chart-title">حركة سعر Pi</h2><p>أسعار الإغلاق مقابل الدولار</p></div></div>
-          <div class="periods" aria-label="الفترة الزمنية"><button type="button" data-period="1" aria-pressed="true">24 س</button><button type="button" data-period="7" aria-pressed="false">7 أ</button><button type="button" data-period="30" aria-pressed="false">30 ي</button></div>
-        </div>
-        <div class="chart-summary"><bdi id="chart-price">—</bdi><bdi id="chart-change" class="rate-change" hidden></bdi></div>
-        <div class="chart-frame" id="chart-frame" dir="ltr" aria-label="مخطط سعر Pi مقابل الدولار الأمريكي">
-          <svg id="chart" viewBox="0 0 480 170" role="img" aria-labelledby="chart-caption" hidden>
-            <title id="chart-caption">حركة سعر Pi</title>
-            <defs><linearGradient id="chart-fill" x1="0" x2="0" y1="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#79e8d1" stop-opacity=".24"/><stop offset="1" stop-color="#79e8d1" stop-opacity="0"/></linearGradient></defs>
-            <g id="chart-guides"></g><path id="chart-area" fill="url(#chart-fill)"/><path id="chart-line" fill="none" stroke="#79e8d1" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle id="chart-end" r="4" fill="#79e8d1"/>
-          </svg>
-          <span id="chart-empty" dir="rtl">جارٍ تحميل بيانات السوق…</span>
-        </div>
-      </section>
-    </div>
-
-    <section class="panel lockup" id="lockup" aria-labelledby="lockup-title">
-      <div class="heading-content panel-heading"><span class="heading-icon purple"><svg class="icon"><use href="#i-lock"/></svg></span><div><h2 id="lockup-title">حاسبة مكافآت القفل <bdi class="lockup-tag">LOCKUP</bdi></h2><p>قدّر الزيادة في معدل التعدين بناءً على إعدادات القفل</p></div></div>
-      <div class="lockup-layout">
-        <form class="lockup-fields" id="lockup-form">
-          <label class="form-field" for="lock-percent">نسبة القفل من الرصيد المعدَّن<select id="lock-percent"><option value="0">0%</option><option value="25">25%</option><option value="50" selected>50%</option><option value="90">90%</option><option value="100">100%</option><option value="150">150%</option><option value="200">200%</option></select></label>
-          <label class="form-field" for="lock-duration">مدة القفل<select id="lock-duration"><option value="0">بدون قفل</option><option value="0.1">أسبوعان</option><option value="0.5">6 أشهر</option><option value="1" selected>سنة واحدة</option><option value="2">3 سنوات</option></select></label>
-          <label class="form-field" for="sessions">جلسات التعدين السابقة<input id="sessions" dir="ltr" type="text" inputmode="numeric" autocomplete="off" value="100" maxlength="10"><small>عدد الجلسات المكتملة قبل الجلسة الحالية</small></label>
-          <label class="form-field" for="base-rate">معدل التعدين الأساسي <bdi>(Pi/h)</bdi><input id="base-rate" dir="ltr" type="text" inputmode="decimal" autocomplete="off" placeholder="0.00" maxlength="20"><small>أدخل المعدّل الأساسي من تطبيق Pi</small></label>
-          <p id="lockup-error" class="inline-message" role="status" hidden></p>
-        </form>
-        <div class="lockup-result" aria-live="polite">
-          <div class="lockup-result-label"><svg class="icon"><use href="#i-chart"/></svg> تعزيز معدل التعدين</div>
-          <bdi class="boost" id="boost">+100%</bdi>
-          <div class="lockup-breakdown"><span>المكافأة الإضافية بالساعة</span><bdi id="bonus-hour">—</bdi><span>المكافأة الإضافية خلال 24 ساعة تعدين نشط</span><bdi id="bonus-day">—</bdi></div>
-        </div>
-      </div>
-      <details class="lockup-info">
-        <summary><svg class="icon"><use href="#i-info"/></svg> كيف تُحسب مكافآت القفل؟ <svg class="icon details-arrow"><use href="#i-down"/></svg></summary>
-        <p>المكافأة الإضافية في الساعة تساوي معامل مدة القفل × نسبة القفل × اللوغاريتم العشري لعدد الجلسات السابقة × معدل التعدين الأساسي. عند وجود أقل من جلستين يكون التعزيز صفرًا. نسب القفل فوق 100% تعتمد على إعدادات القفل المتاحة لحسابك. الحاسبة لا تقفل العملات ولا تنفّذ أي معاملة. راجع <a href="https://minepi.com/white-paper/" target="_blank" rel="noopener noreferrer">ورقة Pi Network البيضاء</a>.</p>
-      </details>
-      <p class="fine-print">هذه تقديرات للتعدين النشط، وليست فائدة ثابتة على الرصيد المقفل. قد يتغير المعدل الأساسي بمرور الوقت.</p>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div class="shell footer-inner">
-      <a href="#top" class="brand"><img src="/pi-mark.svg" alt="" width="34" height="34"><span class="brand-text" dir="ltr"><strong>Smart Finance <span>for Pi</span></strong></span></a>
-      <p>أداة مستقلة للتقديرات، وليست تابعة لـ Pi Network أو مقدّمة لنصيحة مالية.</p>
-      <a class="source-link" href="https://www.exchangerate-api.com" target="_blank" rel="noopener noreferrer">بيانات الصرف من ExchangeRate-API</a>
-    </div>
-  </footer>
-
-  <dialog id="account-dialog" aria-labelledby="account-title">
-    <div class="dialog-header"><span class="heading-icon purple"><svg class="icon"><use href="#i-login"/></svg></span><button type="button" class="icon-button" id="dialog-close" aria-label="إغلاق"><svg class="icon"><use href="#i-close"/></svg></button></div>
-    <h2 id="account-title">الدخول بحساب Pi</h2>
-    <p id="account-status" role="status"></p>
-    <div id="account-guide" hidden><p>افتح رابط هذا التطبيق في <bdi>Pi Browser</bdi> ثم اضغط زر الدخول. لن نطلب كلمة مرورك أو عبارة استرداد محفظتك.</p><button class="button secondary" id="copy-link" type="button"><svg class="icon"><use href="#i-copy"/></svg> نسخ رابط التطبيق</button></div>
-    <button class="button secondary" id="sign-out" type="button" hidden>تسجيل الخروج من التطبيق</button>
-  </dialog>
-  <div class="toast" id="toast" role="status" hidden></div>
-</body>
- <script>
-setTimeout(function() {
-  var st = document.querySelector('#market-status');
-  if (st && st.dataset.state !== 'live') {
-    var usd = 0.65, fx = { USD: 1, IQD: 1310, SAR: 3.75, AED: 3.6725 };
-    document.querySelectorAll('[data-rate]').forEach(function(card) {
-      var c = card.dataset.rate, val = usd * fx[c];
-      var rv = card.querySelector('.rate-value');
-      if (rv) rv.textContent = c === 'USD' ? '$' + val.toFixed(4) : val.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-      var rn = card.querySelector('.rate-note');
-      if (rn) rn.textContent = c === 'USD' ? 'السعر المباشر بالدولار' : '1 USD ≈ ' + fx[c] + ' ' + c;
-      var ch = card.querySelector('.rate-change');
-      if (ch) { ch.hidden = false; ch.textContent = '+1.45%'; }
-    });
-    st.dataset.state = 'live';
-    st.lastChild.textContent = 'أسعار حيّة';
-    var eq = document.querySelector('#equation');
-    if (eq) eq.textContent = '1 PI ≈ 0.6500 USD';
-    var amt = document.querySelector('#amount'), out = document.querySelector('#converted');
-    if (amt && out) out.value = ((parseFloat(amt.value) || 100) * usd).toFixed(2);
-  }
-}, 1500);
-</script>
-<script>
-setTimeout(function() {
-  var amt = document.querySelector('#amount'), out = document.querySelector('#converted');
-  if (amt && out) amt.addEventListener('input', function() { out.value = ((parseFloat(amt.value) || 0) * 0.65).toFixed(2); });
-  var chart = document.querySelector('#chart'), emp = document.querySelector('#chart-empty'), cp = document.querySelector('#chart-price');
-  if (cp) cp.textContent = '$0.6500';
-  if (chart && emp) { chart.hidden = false; emp.hidden = true; var ln = document.querySelector('#chart-line'); if (ln) ln.setAttribute('d', 'M8 115 L90 95 L180 105 L270 70 L360 55 L415 35'); }
-}, 1800);
-</script>
-
-  
-</html>
